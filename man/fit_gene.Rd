@@ -79,18 +79,22 @@ For a transient fit, the reference describes RNA at labeling onset and
 \code{t.diff} must equal \code{t.label}. Pre-labeling synthesis is not modeled.
 }
 \examples{
-\dontrun{
-# Replace the prefix and condition columns for your experiment.
-d <- grandR::ReadGRAND3("path/to/scifate", read.posterior = FALSE)
-d <- grandR::FilterGenes(d, mincol = 50, minval = 1)
-d <- subset(d, no4sU == FALSE)
-grandR::Condition(d) <- c("Library", "Sample")
+\donttest{
+work <- tempfile("buRst_example_")
+dir.create(work)
+ref <- simulateBursting(
+  kms = 1, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+  gene.info = "gene_A", condition = "ref", parallel = FALSE, seed = 1,
+  ntr.sim = TRUE, output_prefix = file.path(work, "ref"),
+  verbose_every = 0
+)
 fit <- fit_gene(
-  d, gene = "DUSP1", fit.cond = "A549 0h", t.label = 2,
-  steady = TRUE, h5_path = "path/to/scifate.targets/4sU.Binom.discrete.h5", ndraw = 2000, seed = 1
+  data = ref, gene = "gene_A", fit.cond = "ref", t.label = 2,
+  steady = TRUE, h5_path = file.path(work, "ref.targets", "4sU.Binom.discrete.h5"),
+  ndraw = 500, seed = 1
 )
 fit[, c("gene", "km_hat", "B_hat", "d_hat", "id_flag")]
-head(attr(fit, "samples")$km)
+unlink(work, recursive = TRUE)
 }
 
 }

@@ -33,7 +33,7 @@ simulateBursting(
 
 \item{no.cells}{Number of cells.}
 
-\item{ntr.sim}{Whether to call \code{SimulateReads()}.}
+\item{ntr.sim}{Whether to call \code{SimulateReads()} (default \code{TRUE}). When \code{TRUE}, you must pass an output location such as \code{output_prefix} via \code{...}.}
 
 \item{steady}{Whether to initialize at steady state.}
 

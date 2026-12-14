@@ -62,13 +62,21 @@ new-RNA point estimates should not be interpreted as known ground truth.
 Parameter and interval summaries otherwise follow \code{fit_gene()}.
 }
 \examples{
-\dontrun{
-# d must contain exact simulated new and old count slots.
+\donttest{
+work <- tempfile("buRst_example_")
+dir.create(work)
+ref <- simulateBursting(
+  kms = 1, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+  gene.info = "gene_A", condition = "ref", parallel = FALSE, seed = 1,
+  ntr.sim = TRUE, output_prefix = file.path(work, "ref"),
+  verbose_every = 0
+)
 fit <- fit_gene_truth(
-  data = d, gene = "gene_A", fit.cond = "sim", t.label = 1,
-  steady = TRUE, ndraw = 2000, seed = 1
+  data = ref, gene = "gene_A", fit.cond = "ref", t.label = 2,
+  steady = TRUE, ndraw = 500, seed = 1
 )
 fit[, c("gene", "km_hat", "B_hat", "d_hat", "id_flag")]
+unlink(work, recursive = TRUE)
 }
 
 }

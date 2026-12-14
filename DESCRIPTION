@@ -7,8 +7,8 @@ Authors@R: c(
     person("Florian", "Erhard", email = "Florian.Erhard@informatik.uni-regensburg.de", role = c("aut"), comment = c(ORCID = "0000-0002-3574-6983"))
     )
 Description: Likelihood-based inference of transcriptional burst frequency,
-    burst size and RNA degradation rates from single-cell RNA sequencing
-    with metabolic RNA labeling. Combines per-cell labeling likelihoods
+    burst size and ribonucleic acid (RNA) degradation rates from single-cell
+    RNA sequencing with metabolic RNA labeling. Combines per-cell labeling likelihoods
     with mechanistic RNA count distributions to account for uncertainty
     in newly synthesized RNA measurements. Supports steady-state and
     transient models, simulation of RNA counts and labeling evidence,

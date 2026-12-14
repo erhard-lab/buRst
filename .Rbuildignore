@@ -10,3 +10,5 @@
 ^index\.md$
 ^CRAN-SUBMISSION$
 ^LICENSE\.md$
+^REVISION_VALIDATION\.md$
+^tools$

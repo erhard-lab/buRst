@@ -169,14 +169,31 @@
 #' @seealso `SimulateReads()`, `write_10x_reference()`
 #'
 #' @examples
-#' \dontrun{
-#' # Inputs must share their gene order and have distinct cell names.
-#' manifest <- merge_targets_dirs(
-#'   targets1 = "reference.targets", targets2 = "perturbed.targets",
-#'   output_targets = "combined.targets",
-#'   h5_filename = "4sU.Binom.discrete.h5", overwrite = FALSE
+#' \donttest{
+#' work <- tempfile("buRst_example_")
+#' dir.create(work)
+#' ref <- simulateBursting(
+#'   kms = 1, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+#'   gene.info = "gene_A", condition = "ref", parallel = FALSE, seed = 1,
+#'   ntr.sim = TRUE, output_prefix = file.path(work, "ref"),
+#'   verbose_every = 0
 #' )
-#' manifest
+#' pert <- simulateBursting(
+#'   kms = 2, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+#'   gene.info = "gene_A", condition = "pert", tp.label = 2, steady = FALSE,
+#'   init = as.matrix(grandR::GetMatrix(ref, mode.slot = "count")),
+#'   parallel = FALSE, seed = 2, ntr.sim = TRUE,
+#'   output_prefix = file.path(work, "pert"), verbose_every = 0
+#' )
+#' combined <- file.path(work, "combined.targets")
+#' merge_targets_dirs(
+#'   targets1 = file.path(work, "ref.targets"),
+#'   targets2 = file.path(work, "pert.targets"),
+#'   output_targets = combined,
+#'   h5_filename = "4sU.Binom.discrete.h5", verbose_every = 0
+#' )
+#' list.files(combined)
+#' unlink(work, recursive = TRUE)
 #' }
 #'
 #' @export

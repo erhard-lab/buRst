@@ -110,22 +110,40 @@ Inspect both fitting failures and identification flags; a missing or unresolved
 mechanism is not evidence that the gene is unchanged.
 }
 \examples{
-\dontrun{
-# Replace the prefix and condition columns for your experiment.
-d <- grandR::ReadGRAND3("path/to/scifate", read.posterior = FALSE)
-d <- grandR::FilterGenes(d, mincol = 50, minval = 1)
-d <- subset(d, no4sU == FALSE)
-grandR::Condition(d) <- c("Library", "Sample")
+\donttest{
+work <- tempfile("buRst_example_")
+dir.create(work)
+ref <- simulateBursting(
+  kms = 1, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+  gene.info = "gene_A", condition = "ref", parallel = FALSE, seed = 1,
+  ntr.sim = TRUE, output_prefix = file.path(work, "ref"),
+  verbose_every = 0
+)
+pert <- simulateBursting(
+  kms = 2, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+  gene.info = "gene_A", condition = "pert", tp.label = 2, steady = FALSE,
+  init = as.matrix(grandR::GetMatrix(ref, mode.slot = "count")),
+  parallel = FALSE, seed = 2, ntr.sim = TRUE,
+  output_prefix = file.path(work, "pert"), verbose_every = 0
+)
+combined <- file.path(work, "combined.targets")
+merge_targets_dirs(
+  targets1 = file.path(work, "ref.targets"),
+  targets2 = file.path(work, "pert.targets"),
+  output_targets = combined,
+  h5_filename = "4sU.Binom.discrete.h5", verbose_every = 0
+)
+data <- merge(ref, pert)
 out <- run_kinetics_batch(
-  data = d, genes = c("DUSP1", "FKBP5"),
-  cond1 = "A549 0h", cond2 = "A549 2h", t.label = 2, t.diff = 2,
-  fit1_steady = TRUE, fit2_steady = FALSE, fit2_ref_cond = "A549 0h",
-  h5_path = "path/to/scifate.targets/4sU.Binom.discrete.h5", ndraw = 2000, seed = 1,
-  parallel = FALSE,
+  data = data, genes = "gene_A", cond1 = "ref", cond2 = "pert",
+  t.label = 2, t.diff = 2, fit1_steady = TRUE, fit2_steady = FALSE,
+  fit2_ref_cond = "ref",
+  h5_path = file.path(combined, "4sU.Binom.discrete.h5"),
+  ndraw = 500, seed = 1, parallel = FALSE,
   do_compare = TRUE, compare_args = list(plot = FALSE, seed = 1)
 )
-head(out$fits)
-head(out$comparisons)
+str(out, max.level = 1)
+unlink(work, recursive = TRUE)
 }
 
 }

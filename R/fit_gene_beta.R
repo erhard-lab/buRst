@@ -254,13 +254,22 @@ make_gp_from_beta <- function(
 #' @seealso `fit_gene()`, `fit_gene_MAP()`, `SimulateReads()`
 #'
 #' @examples
-#' \dontrun{
-#' # d must contain per-cell alpha and beta slots.
+#' \donttest{
+#' work <- tempfile("buRst_example_")
+#' dir.create(work)
+#' ref <- simulateBursting(
+#'   kms = 1, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+#'   gene.info = "gene_A", condition = "ref", parallel = FALSE, seed = 1,
+#'   ntr.sim = TRUE, fit.beta = TRUE,
+#'   output_prefix = file.path(work, "ref"),
+#'   verbose_every = 0
+#' )
 #' fit <- fit_gene_beta(
-#'   data = d, gene = "gene_A", fit.cond = "sim", t.label = 1,
-#'   steady = TRUE, ndraw = 2000, seed = 1
+#'   data = ref, gene = "gene_A", fit.cond = "ref", t.label = 2,
+#'   steady = TRUE, ndraw = 500, seed = 1
 #' )
 #' fit[, c("gene", "km_hat", "B_hat", "d_hat", "id_flag")]
+#' unlink(work, recursive = TRUE)
 #' }
 #'
 #' @export

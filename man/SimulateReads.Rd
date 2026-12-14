@@ -16,11 +16,11 @@ SimulateReads(
   R_clip = 60,
   burstMCMC = FALSE,
   fit.beta = FALSE,
-  h5_path = "./sim_profiles.h5",
+  h5_path = NULL,
   overwrite_h5 = TRUE,
   compression_level = 4,
   chunk_target = 1e+06,
-  burstMC_file = paste0(data$prefix, ".txt"),
+  burstMC_file = NULL,
   parallel = FALSE,
   ncores = max(1L, parallel::detectCores() - 1L),
   verbose_every = 50,
@@ -55,8 +55,9 @@ SimulateReads(
 \item{fit.beta}{Whether to call \code{fit.ntr(..., beta.approx=TRUE)} and
 store fitted alpha and beta slots.}
 
-\item{h5_path}{Legacy/direct HDF5 path. When bundled output is requested,
-only its basename is used inside the target directory.}
+\item{h5_path}{Legacy/direct HDF5 path (no default). Either \code{h5_path},
+\code{output_prefix} or \code{targets_dir} must be supplied; nothing is written to a
+default location.}
 
 \item{overwrite_h5}{Whether an existing HDF5 file may be replaced.}
 
@@ -64,7 +65,8 @@ only its basename is used inside the target directory.}
 
 \item{chunk_target}{Approximate HDF5 chunk target.}
 
-\item{burstMC_file}{Optional burstMCMC output path.}
+\item{burstMC_file}{Optional burstMCMC output path. If \code{NULL}, it is placed
+next to the HDF5 output.}
 
 \item{parallel}{Whether to parallelize gene computation.}
 

@@ -268,7 +268,13 @@ NULL
   use_bundle <- isTRUE(write_10x) || !is.null(output_prefix) || !is.null(targets_dir)
 
   if (!use_bundle) {
-    h5_path <- .sim_or(h5_path, "./sim_profiles.h5")
+    if (is.null(h5_path) || !nzchar(as.character(h5_path)[1L])) {
+      stop(
+        "No output location given. Supply `output_prefix`, `targets_dir` ",
+        "or `h5_path` (e.g. file.path(tempdir(), \"sim\")), or use ntr.sim = FALSE in simulateBursting(); ",
+        "buRst does not write to a default location."
+      )
+    }
 
     return(list(
       bundled = FALSE,
@@ -282,8 +288,10 @@ NULL
 
   if (is.null(targets_dir)) {
     if (is.null(output_prefix)) {
-      prefix <- .sim_or(data$prefix, "Simulated")
-      output_prefix <- prefix
+      stop(
+        "write_10x = TRUE requires `output_prefix` or `targets_dir`; ",
+        "buRst does not write to a default location."
+      )
     }
 
     output_prefix <- sub("[/\\\\]+$", "", as.character(output_prefix)[1L])
@@ -951,7 +959,7 @@ simulate_distr_total <- function(
 #' @param kms,ds,Bs Numeric vectors of per-gene kinetic parameters.
 #' @param t.end Labeling duration.
 #' @param no.cells Number of cells.
-#' @param ntr.sim Whether to call \code{SimulateReads()}.
+#' @param ntr.sim Whether to call \code{SimulateReads()} (default \code{TRUE}). When \code{TRUE}, you must pass an output location such as \code{output_prefix} via \code{...}.
 #' @param steady Whether to initialize at steady state.
 #' @param init Initial old counts for a non-steady-state simulation.
 #' @param condition Condition label.
@@ -1214,12 +1222,14 @@ simulateBursting <- function(
 #' @param burstMCMC Whether to write burstMCMC evidence.
 #' @param fit.beta Whether to call \code{fit.ntr(..., beta.approx=TRUE)} and
 #'   store fitted alpha and beta slots.
-#' @param h5_path Legacy/direct HDF5 path. When bundled output is requested,
-#'   only its basename is used inside the target directory.
+#' @param h5_path Legacy/direct HDF5 path (no default). Either `h5_path`,
+#'   `output_prefix` or `targets_dir` must be supplied; nothing is written to a
+#'   default location.
 #' @param overwrite_h5 Whether an existing HDF5 file may be replaced.
 #' @param compression_level HDF5 compression level.
 #' @param chunk_target Approximate HDF5 chunk target.
-#' @param burstMC_file Optional burstMCMC output path.
+#' @param burstMC_file Optional burstMCMC output path. If `NULL`, it is placed
+#'   next to the HDF5 output.
 #' @param parallel Whether to parallelize gene computation.
 #' @param ncores Number of workers.
 #' @param verbose_every Progress interval in sequential mode.
@@ -1269,11 +1279,11 @@ SimulateReads <- function(
     R_clip = 60,
     burstMCMC = FALSE,
     fit.beta = FALSE,
-    h5_path = "./sim_profiles.h5",
+    h5_path = NULL,
     overwrite_h5 = TRUE,
     compression_level = 4,
     chunk_target = 1e6,
-    burstMC_file = paste0(data$prefix, ".txt"),
+    burstMC_file = NULL,
     parallel = FALSE,
     ncores = max(1L, parallel::detectCores() - 1L),
     verbose_every = 50,
@@ -1716,8 +1726,13 @@ SimulateReads <- function(
   }
 
   if (isTRUE(burstMCMC)) {
-    if (missing(burstMC_file) && isTRUE(paths$bundled)) {
-      burstMC_file <- file.path(paths$targets_dir, "burstMCMC.txt")
+    if (is.null(burstMC_file)) {
+      if (isTRUE(paths$bundled)) {
+        burstMC_file <- file.path(paths$targets_dir, "burstMCMC.txt")
+      } else {
+        burstMC_file <- sub("\\.h5$", "", h5_path)
+        burstMC_file <- paste0(burstMC_file, ".burstMCMC.txt")
+      }
     }
 
     burst_lines <- unlist(

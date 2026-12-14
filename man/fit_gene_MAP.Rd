@@ -64,13 +64,21 @@ a different measurement approximation from \code{fit_gene()}. The MAP label refe
 to the input new-RNA counts, not an MCMC fitting algorithm.
 }
 \examples{
-\dontrun{
-# d must contain estimated ntr values or a new.count slot.
+\donttest{
+work <- tempfile("buRst_example_")
+dir.create(work)
+ref <- simulateBursting(
+  kms = 1, Bs = 3, ds = 0.3, t.end = 2, no.cells = 50,
+  gene.info = "gene_A", condition = "ref", parallel = FALSE, seed = 1,
+  ntr.sim = TRUE, output_prefix = file.path(work, "ref"),
+  verbose_every = 0
+)
 fit <- fit_gene_MAP(
-  data = d, gene = "gene_A", fit.cond = "sim", t.label = 1,
-  steady = TRUE, ndraw = 2000, seed = 1
+  data = ref, gene = "gene_A", fit.cond = "ref", t.label = 2,
+  steady = TRUE, ndraw = 500, seed = 1
 )
 fit[, c("gene", "km_hat", "B_hat", "d_hat", "id_flag")]
+unlink(work, recursive = TRUE)
 }
 
 }
